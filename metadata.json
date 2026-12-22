@@ -1,0 +1,6 @@
+{
+  "name": "NOVA AI",
+  "description": "NOVA — Aryan's Autonomous AI. Mobile-first AI operating system for specialized agent orchestration, task execution, and conversation intelligence (v0.1.0).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
