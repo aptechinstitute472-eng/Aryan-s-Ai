@@ -20,6 +20,7 @@ import {
 import {ServicesView} from './ServicesView';
 import {SettingsView} from './SettingsView';
 import {TasksView} from './TasksView';
+import type {NavSection} from '@/lib/nova/types';
 
 function NovaViewportRouter() {
   const {activeNav, hydrated} = useNovaWorkspace();
@@ -77,9 +78,9 @@ function NovaViewportRouter() {
   );
 }
 
-export function NovaApp() {
+export function NovaApp({initialNav = 'dashboard'}: {initialNav?: NavSection}) {
   return (
-    <NovaWorkspaceProvider>
+    <NovaWorkspaceProvider initialNav={initialNav}>
       <NovaShell>
         <NovaViewportRouter />
       </NovaShell>

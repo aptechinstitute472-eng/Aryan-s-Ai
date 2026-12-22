@@ -336,7 +336,13 @@ function isAbortError(err: unknown, signal?: AbortSignal): boolean {
 
 const noopSubscribe = () => () => {};
 
-export function NovaWorkspaceProvider({children}: {children: React.ReactNode}) {
+export function NovaWorkspaceProvider({
+  children,
+  initialNav = 'dashboard',
+}: {
+  children: React.ReactNode;
+  initialNav?: NavSection;
+}) {
   const [workspace, setWorkspace] = useState<NovaWorkspaceState>(() =>
     createInitialWorkspaceState(),
   );
@@ -346,7 +352,42 @@ export function NovaWorkspaceProvider({children}: {children: React.ReactNode}) {
     () => false,
   );
   const [storageReady, setStorageReady] = useState(false);
-  const [activeNav, setActiveNav] = useState<NavSection>('dashboard');
+  const [activeNav, setActiveNavState] = useState<NavSection>(initialNav);
+  const setActiveNav = useCallback((nav: NavSection) => {
+    setActiveNavState(nav);
+    if (typeof window !== 'undefined') {
+      const nextPath = nav === 'dashboard' ? '/' : `/${nav}`;
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({nav}, '', nextPath);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname.replace(/^\/|\/$/g, '');
+      const validNav = [
+        'dashboard',
+        'services',
+        'mission',
+        'brain',
+        'chat',
+        'agents',
+        'tasks',
+        'automation',
+        'knowledge',
+        'memory',
+        'history',
+        'monitoring',
+        'settings',
+      ] as NavSection[];
+      setActiveNavState(validNav.includes(path as NavSection)
+        ? (path as NavSection)
+        : 'dashboard');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [serverHealth, setServerHealth] = useState<ServerHealthStatus | null>(null);
   const [healthLoading, setHealthLoading] = useState(true);
   const [isStreaming, setIsStreaming] = useState(false);
